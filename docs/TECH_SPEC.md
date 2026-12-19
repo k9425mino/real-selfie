@@ -55,7 +55,7 @@ M0에서 EAS Android development 빌드 성공으로 확인한 조합이다. 정
 
 | 패키지 | 버전 | 비고 |
 |---|---|---|
-| Expo SDK | 57 (`expo` ~57.0.25) | React Native 0.86.3, React 19.2.3 |
+| Expo SDK | 57 (`expo` ~57.0.34) | React Native 0.86.3, React 19.2.3 |
 | `react-native-reanimated` / `react-native-worklets` | 4.5.1 / 0.10.1 | SDK 번들 버전 |
 | `react-native-vision-camera` | 5.2.3 | config plugin 없음 → 권한은 `app.json`에 직접 선언 |
 | `react-native-vision-camera-worklets` | 5.2.3 | frame output용 |
