@@ -4,10 +4,10 @@
 |---|---|
 | 문서 버전 | v0.3 (인터뷰 반영 중) |
 | 작성일 | 2026-09-23 |
-| 관련 문서 | [PRD.md](./PRD.md), [milestones](./milestones/README.md) |
+| 관련 문서 | [PRD.md](./PRD.md), [adr](./adr/README.md), [milestones](./milestones/README.md) |
 | 앱 식별자 | `com.k9425mino.realselfie` (iOS Bundle ID / Android package 동일) |
 
-> 요구사항(동작·수치 기준)은 PRD가 단일 출처다. 이 문서는 구현·검증 방법만 다루고 요구사항은 PRD 항목을 링크한다.
+> 요구사항(동작·수치 기준)은 PRD가 단일 출처다. 이 문서는 구현·검증 방법만 다루고 요구사항은 PRD 항목을 링크한다. 중요한 결정의 이유와 대안은 [ADR](./adr/README.md)에 기록한다.
 
 ---
 
