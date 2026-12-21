@@ -21,6 +21,7 @@ ADR(Architecture Decision Record)은 중요한 기술 결정을 **왜 내렸고 
 | [0002](./0002-eas-cloud-build.md) | 네이티브 빌드는 EAS 클라우드로 한다 | 승인 | 2026-12-20 |
 | [0003](./0003-mirror-in-ui-layer.md) | 카메라는 비반전으로 고정하고 거울 효과는 UI에서 만든다 | 승인 (M1 검증 전) | 2026-09-23 |
 | [0004](./0004-mmkv-settings-storage.md) | 설정 저장소로 MMKV를 쓴다 | 승인 | 2026-09-23 |
+| [0005](./0005-silent-shutter-patch.md) | 촬영음은 VisionCamera를 패치해 끈다 | 승인 | 2026-12-21 |
 
 ## 언제 쓰는가
 

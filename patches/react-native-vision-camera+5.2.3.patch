@@ -1,0 +1,22 @@
+diff --git a/node_modules/react-native-vision-camera/android/src/main/java/com/margelo/nitro/camera/hybrids/outputs/HybridPhotoOutput.kt b/node_modules/react-native-vision-camera/android/src/main/java/com/margelo/nitro/camera/hybrids/outputs/HybridPhotoOutput.kt
+index f3bdfe3..51c21c8 100644
+--- a/node_modules/react-native-vision-camera/android/src/main/java/com/margelo/nitro/camera/hybrids/outputs/HybridPhotoOutput.kt
++++ b/node_modules/react-native-vision-camera/android/src/main/java/com/margelo/nitro/camera/hybrids/outputs/HybridPhotoOutput.kt
+@@ -161,7 +161,7 @@ class HybridPhotoOutput(
+ 
+       // 1. Get settings
+       val isMirrored = shouldMirror()
+-      val enableShutterSound = (settings.enableShutterSound ?: true) || CameraInfo.mustPlayShutterSound()
++      val enableShutterSound = (settings.enableShutterSound ?: true)
+       imageCapture.flashMode = settings.flashMode?.toFlashMode() ?: ImageCapture.FLASH_MODE_OFF
+       val location =
+         if (settings.location != null) {
+@@ -229,7 +229,7 @@ class HybridPhotoOutput(
+       // 1. Get settings
+       val isMirrored = shouldMirror()
+       val enableShutterSound =
+-        (settings.enableShutterSound ?: true) || CameraInfo.mustPlayShutterSound()
++        (settings.enableShutterSound ?: true)
+       imageCapture.flashMode = settings.flashMode?.toFlashMode() ?: ImageCapture.FLASH_MODE_OFF
+       val location =
+         if (settings.location != null) {

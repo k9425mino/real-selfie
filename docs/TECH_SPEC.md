@@ -57,7 +57,7 @@ M0에서 EAS Android development 빌드 성공으로 확인한 조합이다. 정
 |---|---|---|
 | Expo SDK | 57 (`expo` ~57.0.34) | React Native 0.86.3, React 19.2.3 |
 | `react-native-reanimated` / `react-native-worklets` | 4.5.1 / 0.10.1 | SDK 번들 버전 |
-| `react-native-vision-camera` | 5.2.3 | config plugin 없음 → 권한은 `app.json`에 직접 선언 |
+| `react-native-vision-camera` | 5.2.3 | config plugin 없음 → 권한은 `app.json`에 직접 선언. 촬영음 패치 적용 ([ADR 0005](./adr/0005-silent-shutter-patch.md)) |
 | `react-native-vision-camera-worklets` | 5.2.3 | frame output용 |
 | `react-native-vision-camera-face-detector` | 2.1.0 | `useFaceDetectorOutput` 제공 |
 | `react-native-nitro-modules` / `react-native-nitro-image` | 0.37.1 / 0.15.2 | VisionCamera 필수 의존성 |
@@ -233,6 +233,7 @@ mirror.value = withRepeat(
  → 성공: '저장됨' / 실패: 미저장 안내 + 저장 재시도 버튼
 ```
 
+- 촬영음: `enableShutterSound: false`로 촬영한다. VisionCamera는 촬영음 강제 지역의 Android 기기에서 이 값을 무시하므로 `patches/`의 패치로 강제 재생을 제거한다 ([ADR 0005](./adr/0005-silent-shutter-patch.md)).
 - 권한 대기·촬영·후처리·저장·재시도 동안 작업 잠금으로 추가 촬영을 막는다. 모드 전환·챌린지 시작은 허용하며, 현재 UI 모드로 진행 중 작업을 다시 해석하지 않는다. 권한 승인 후 챌린지가 시작되었거나 카메라가 중단되었다면 촬영하지 않는다.
 - 썸네일은 세션 상태 `lastPhoto`(§9.1)로 관리해 프로세스 재시작 시 초기화되게 한다. 공유용 로컬 파일을 사용하므로 썸네일을 위해 갤러리 읽기 권한을 요청하지 않는다.
 - 썸네일 탭 → `Sharing.shareAsync(uri)`로 OS 공유 시트 호출.
@@ -389,7 +390,7 @@ type SessionState = {
 | 18 | 미정 | 중앙 크롭으로 화각이 맞지 않는 기기 보정 | 해결 전에는 WYSIWYG 통과로 처리하지 않음 | M1 발견 시, M7 | `docs/SPIKE_MIRRORING.md` |
 | 19 | 일부 확정 (앱 이름) | 권한 문구·앱 이름 다국어 설정 | 앱 이름은 `app.json` `locales`로 확정 (§10). 권한 문구는 같은 방식으로 M6에서 확인 | M6 | §8, §10 |
 | 20 | 미정 | 릴리스 빌드 외부 통신 없음 | 분석·오류 수집·자동 업데이트 등 자체 서버 통신 없음 확인. 사용자 주도 OS 공유만 허용 | M8 | `docs/RELEASE.md` |
-| 21 | 미정 | 스토어 요구사항·정책 문구 | Play 비공개 테스트 요건, 개인정보 라벨, 실물 모드 안내 문구(PRD §1)를 출시 시점 공식 자료로 재확인 | Android M8, iOS M10 | `docs/RELEASE.md` |
+| 21 | 미정 | 스토어 요구사항·정책 문구 | Play 비공개 테스트 요건, 개인정보 라벨, 실물 모드 안내 문구(PRD §1), 무음 촬영 허용 여부([ADR 0005](./adr/0005-silent-shutter-patch.md))를 출시 시점 공식 자료로 재확인 | Android M8, iOS M10 | `docs/RELEASE.md` |
 
 - 화면 밝기 조절은 MVP 범위에 추가하지 않으며 기기 설정을 따른다.
 - 기술 검증에서 요구사항 간 충돌이 발견되면 추가 인터뷰로 결정하고 PRD에 반영한다.
