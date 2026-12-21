@@ -17,6 +17,8 @@ import {
 } from 'react-native-vision-camera';
 import { createFaceDetectorOutput, type Face } from 'react-native-vision-camera-face-detector';
 
+const SMALL_4_3 = { width: 1080, height: 1440 };
+
 type Box = { x: number; y: number; width: number; height: number };
 type FaceInfo = { raw: Box; frameWidth: number; frameHeight: number; converted?: Box };
 type PhotoInfo = {
@@ -53,6 +55,8 @@ function SpikeCamera() {
   const [mirrored, setMirrored] = useState(false); // 컨테이너 scaleX = -1
   const [autoMode, setAutoMode] = useState(false); // false: 원시 좌표, true: 플러그인 변환 + 뷰 변환
   const [fps60, setFps60] = useState(true);
+  const [maxPhoto, setMaxPhoto] = useState(true); // 60fps 제한 원인 확인용
+  const [faceOn, setFaceOn] = useState(true); // 60fps 제한 원인 확인용
   const [showPhoto, setShowPhoto] = useState(false);
 
   const [faces, setFaces] = useState<FaceInfo[]>([]);
@@ -63,7 +67,7 @@ function SpikeCamera() {
   const [capturing, setCapturing] = useState(false);
 
   const photoOutput = usePhotoOutput({
-    targetResolution: CommonResolutions.HIGHEST_4_3,
+    targetResolution: maxPhoto ? CommonResolutions.HIGHEST_4_3 : SMALL_4_3,
     qualityPrioritization: 'quality',
   });
 
@@ -120,7 +124,7 @@ function SpikeCamera() {
     setCapturing(true);
     setCaptureError(undefined);
     try {
-      const p = await photoOutput.capturePhoto({ enableShutterSound: true }, {});
+      const p = await photoOutput.capturePhoto({ enableShutterSound: false }, {});
       try {
         const path = await p.saveToTemporaryFileAsync();
         setPhoto({
@@ -161,13 +165,15 @@ function SpikeCamera() {
           device={device}
           isActive
           mirrorMode="off"
+          // 기본값(SurfaceView)은 컨테이너 scaleX가 적용되지 않는다
+          implementationMode="compatible"
           resizeMode="cover"
-          outputs={[photoOutput, faceOutput]}
+          outputs={faceOn ? [photoOutput, faceOutput] : [photoOutput]}
           constraints={constraints}
           onSessionConfigSelected={onSessionConfigSelected}
           onError={(e) => setCaptureError(`camera: ${e.message}`)}
         />
-        {faces.map((f, i) => {
+        {(faceOn ? faces : []).map((f, i) => {
           const v = toView(f);
           return (
             <View
@@ -193,6 +199,11 @@ function SpikeCamera() {
             onPress={() => setAutoMode((v) => !v)}
           />
           <Button label={fps60 ? 'fps60 ON' : 'fps60 OFF'} onPress={() => setFps60((v) => !v)} />
+          <Button
+            label={maxPhoto ? '사진: 최대' : '사진: 작게'}
+            onPress={() => setMaxPhoto((v) => !v)}
+          />
+          <Button label={faceOn ? '얼굴 ON' : '얼굴 OFF'} onPress={() => setFaceOn((v) => !v)} />
         </View>
         <View style={styles.row}>
           <Button
@@ -209,6 +220,9 @@ function SpikeCamera() {
 
         <Text style={styles.mono}>
           view={Math.round(viewSize.width)}x{Math.round(viewSize.height)} {sessionInfo}
+        </Text>
+        <Text style={styles.mono}>
+          fpsRanges={device.supportedFPSRanges.map((x) => `${x.min}-${x.max}`).join(' ')}
         </Text>
         <Text style={styles.mono}>
           photo=
@@ -277,7 +291,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   preview: { width: '100%', aspectRatio: 3 / 4, overflow: 'hidden', backgroundColor: '#111' },
-  faceBox: { position: 'absolute', borderWidth: 2, borderColor: '#00FF66' },
+  faceBox: { position: 'absolute', borderWidth: 2, borderColor: '#FFFFFF' },
   panel: { flex: 1 },
   panelContent: { padding: 8, gap: 6 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
