@@ -64,7 +64,7 @@ M0에서 EAS Android development 빌드 성공으로 확인한 조합이다. 정
 | `react-native-vision-camera-face-detector` | 2.1.0 | `useFaceDetectorOutput` 제공 |
 | `react-native-nitro-modules` / `react-native-nitro-image` | 0.37.1 / 0.15.2 | VisionCamera 필수 의존성 |
 | `react-native-mmkv` | 4.3.2 | |
-| `expo-file-system` | ~57.0.7 | `expo`에 이미 포함된 버전을 직접 의존성으로 선언 |
+| `expo-file-system` / `expo-keep-awake` | ~57.0.7 / ~57.0.2 | `expo`에 이미 포함된 버전을 직접 의존성으로 선언 |
 
 - 최소 OS: Android minSdk 24, target/compile SDK 36 (Expo 기본값). iOS 최소 버전은 M9에서 확정한다.
 - 카메라·얼굴 인식의 런타임 동작은 M1에서 S23으로 확인했다 ([SPIKE_MIRRORING](./SPIKE_MIRRORING.md)).
@@ -88,11 +88,11 @@ src/
     index.tsx              # 카메라 화면 (유일한 라우트)
   features/
     camera/
-      CameraScreen.tsx     # 화면 조립
-      useCameraSetup.ts    # device, 30fps, outputs, isActive
+      CameraScreen.tsx     # 화면 조립, 3:4 프리뷰 크기 계산
+      CameraPreview.tsx    # 비반전 카메라, scaleX 컨테이너, 재연결, 화면 켜짐 유지
+      PermissionScreen.tsx # 카메라 권한 요청·안내
       useFrameCapture.ts   # 최대 해상도 프레임 한 장을 소리 없이 가져오기
       capture.ts           # 촬영 → 저장, 중복 요청 차단
-      MirrorContainer.tsx  # scaleX 변환 컨테이너
     face/
       useFaceDetection.ts  # 감지 결과 → shared value
       FaceBoxes.tsx        # 박스 렌더링
@@ -117,7 +117,8 @@ src/
       ko.json
       en.json
       native/              # 앱 이름·권한 문구 등 네이티브 메타데이터 (app.json `locales`)
-    ui/                    # 공용 버튼, 아이콘 버튼 등
+    ui/
+      TextButton.tsx       # 공용 버튼 (켜고 끄는 상태 포함)
 __tests__/                 # 또는 각 파일 옆 *.test.ts
 ```
 
@@ -130,7 +131,7 @@ __tests__/                 # 또는 각 파일 옆 *.test.ts
 ### 4.1 파이프라인
 
 ```
-                 ┌──────────────────── MirrorContainer (scaleX = mirror) ───┐
+                 ┌──────────── CameraPreview 안의 컨테이너 (scaleX) ─────────┐
 Camera session   │  Preview (mirrorMode='off')                              │
 (front, 4:3)  ───┤  FaceBoxes (프리뷰 좌표계, 같은 컨테이너 안 → 함께 반전)  │
                  └──────────────────────────────────────────────────────────┘
@@ -148,8 +149,8 @@ Frame output (최대 해상도) ──▶ 프레임 한 장 ──▶ 요청에 
 | 챌린지 | `off` | `1 ↔ -1` 반복 | **불가** (셔터 disabled) | — |
 
 - 모드 전환 시 카메라 세션 재구성 없음 → 즉시 전환, 끊김 없음.
-- `scaleX`는 Reanimated `useSharedValue<number>`로 관리 (`mirror`: `1 | -1`).
-- 얼굴 박스를 `MirrorContainer` **안**에 두면 반전이 자동으로 적용되어 좌표 반전 로직이 필요 없다.
+- 실물/거울 전환은 일반 스타일의 `scaleX`로 처리한다. 챌린지(M5)에서 Reanimated `useSharedValue<number>`(`mirror`: `1 | -1`)로 바꾼다.
+- 얼굴 박스를 `CameraPreview`의 `scaleX` 컨테이너 **안**에 두면 반전이 자동으로 적용되어 좌표 반전 로직이 필요 없다.
 - Android에서는 `<Camera implementationMode="compatible">`(TextureView)이 필수다. 기본값(SurfaceView)에는 컨테이너 `scaleX`가 적용되지 않는다.
 
 ### 4.3 챌린지 모드
@@ -198,7 +199,7 @@ iOS는 iOS 검증 단계의 첫 TestFlight 빌드에서 같은 항목을 검증�
 
 ## 5. 카메라 설정
 
-- 기기: `useCameraDevice('front')`. 전면 카메라가 없으면 안내 화면.
+- 기기: `<Camera device="front">`. 전면 카메라를 열 수 없으면 오류 안내와 `다시 연결` 버튼을 표시한다.
 - 촬영용 프레임: `useFrameOutput`에 `CommonResolutions.HIGHEST_4_3`을 지정해 카메라가 노출하는 최대 4:3 해상도를 쓴다 (S23에서 저장 결과 3000x4000). 제조사 기본 카메라의 전용 고해상도 모드와 동일함을 보장하는 의미는 아니다.
 - 프레임률은 `constraints`의 `{ fps: 30 }`으로 고정한다. 기준은 [PRD §6](./PRD.md#6-비기능-요구사항)을 따른다. 구현·검증 방법:
   - 실제 카메라 출력과 화면 표시 성능을 측정하며 30fps 설정값만으로 통과 처리하지 않는다.
@@ -206,9 +207,9 @@ iOS는 iOS 검증 단계의 첫 TestFlight 빌드에서 같은 항목을 검증�
 - 프리뷰: 세로 3:4 컨테이너에 `resizeMode="cover"`로 채운다. S23에서는 프리뷰와 사진의 범위가 같아 크롭하지 않는다.
 - 저장 결과는 항상 3:4다. 화각이 맞지 않는 기기가 발견되면 크롭 보정을 추가한다 (§15 #18). 해결되지 않은 경우 WYSIWYG 통과로 처리하지 않는다.
 - 프리뷰 컨테이너: `aspectRatio: 3 / 4`. 세로 고정, safe area와 큰 글자 설정·조작 영역의 높이를 제외한 공간 안에 맞춘다. 작은 화면에서는 프리뷰를 줄이고 버튼 스크롤을 요구하지 않는다.
-- `isActive = 화면 포커스 && AppState === 'active' && 사진 목록이 닫혀 있음` → 백그라운드 전환·목록 열람 시 카메라 해제.
-- 전화 등으로 세션이 중단되면 준비 상태를 해제하고 챌린지도 종료한다. 사용 가능한 상태로 돌아오면 프리뷰 자동 복구를 시도하고 실패 시 재시도 버튼을 표시한다.
-- 화면 켜짐 유지는 앱이 활성 상태이고 프리뷰가 실행 중일 때만 적용한다. 앱 비활성화·카메라 중단·화면 해제 시 정리하고 프리뷰 복구 시 다시 적용한다. 사용자의 직접 잠금은 막지 않는다. 구현 API는 선정 Expo SDK에 맞춰 확인한다 (§15 #11).
+- `isActive = AppState === 'active' && 사진 목록이 닫혀 있음` → 백그라운드 전환·목록 열람 시 카메라 해제. 라우트가 하나라 화면 포커스는 보지 않는다.
+- 전화 등으로 세션이 중단되면(`onInterruptionStarted`) 안내와 `다시 연결` 버튼을 표시하고 챌린지도 종료한다. 복구 가능한 중단은 CameraX가 자동으로 다시 시도하며 `onInterruptionEnded`·`onStarted`에서 안내를 지운다. 그 밖의 오류(`onError`)는 앱으로 돌아올 때 한 번 자동으로, 그 외에는 버튼으로 카메라를 처음부터 다시 연결한다.
+- 화면 켜짐 유지는 앱이 활성 상태이고 카메라에 오류가 없을 때만 `expo-keep-awake`의 `activateKeepAwakeAsync`로 적용하고, 그 외에는 `deactivateKeepAwake`로 해제한다. 사용자의 직접 잠금은 막지 않는다.
 - 마이크 사용 안 함 (동영상 없음) → VisionCamera config plugin에서 마이크 권한 비활성화.
 
 ## 6. 얼굴 인식
@@ -298,7 +299,7 @@ type SessionState = {
 
 ### 9.2 저장 방식
 
-- `SettingsContext`가 `useState`로 들고, 변경 시 MMKV에 즉시 기록.
+- `SettingsContext`가 `useState`로 들고, 변경 시 MMKV에 즉시 기록. 필드는 기능을 구현하는 단계에서 추가한다 (M2: `mode`, `showGrid`). 없는 필드는 기본값으로 읽는다.
 - MMKV는 **동기 읽기**이므로 초기 렌더 전에 설정을 로드 → 모드가 잘못 보였다가 바뀌는 깜빡임 없음.
 - 키: `settings.v1` 하나에 JSON으로 저장 (스키마 변경 시 버전 키로 마이그레이션).
 - 챌린지 모드 on/off 상태 자체는 저장하지 않음 (재실행 시 항상 off).
@@ -394,8 +395,8 @@ type SessionState = {
 | 8 | 미정 | 챌린지 간격 정확도 허용 오차 | UI 스레드 실행, 무조건 보장하지 않음 | M5 측정, M6 확정 | `docs/TEST_PLAN.md` |
 | 9 | 미정 | 얼굴 박스 보간 시간·지연 허용치 | 떨림 감소 우선, 지연 누적 금지 | M4 | §6 |
 | 10 | 미정 | 감지 빈도·하향/복원 기준 | 작업 중첩 금지, 부하 시 자동 하향 | M4 초안, M6 확정 | §6 |
-| 11 | 미정 | 화면 켜짐 유지 API | 선정 Expo SDK에서 확인 | M2 | §5 |
-| 12 | 미정 | 박스·격자 선 스타일 | 고정 스타일, 얼굴 가림·가독성 실기기 확인 | 격자 M2, 박스 M4 | §6 |
+| 11 | 확정 | 화면 켜짐 유지 API | `expo-keep-awake` | M2 | §5 |
+| 12 | 미정 | 박스·격자 선 스타일 | 고정 스타일, 얼굴 가림·가독성 실기기 확인. 격자 초안: 흰색 50%, 두께 1 | 격자 M2, 박스 M4 | §6 |
 | 13 | 미정 | 광과민성 경고 문구 | 한/영 문구 추가 검토 | M5 | `src/shared/i18n/` |
 | 14 | 미정 | 시작 시간 | PRD §6 목표 3초. 권한 허용 상태 S23에서 측정 | M2 측정, M6 판정 | `docs/TEST_PLAN.md` |
 | 15 | 미정 | 저장 시간 허용치 | 임의 합격 수치 없음. 직접 사용 후 결정 | M3 측정, M6 결정 | PRD §6, `docs/TEST_PLAN.md` |

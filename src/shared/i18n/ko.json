@@ -2,6 +2,21 @@
   "app": {
     "name": "리얼셀피"
   },
+  "camera": {
+    "real": "실물",
+    "mirror": "거울",
+    "toReal": "실물로 보기",
+    "toMirror": "거울로 보기",
+    "grid": "격자",
+    "broken": "카메라를 사용할 수 없어요",
+    "retry": "다시 연결"
+  },
+  "permission": {
+    "title": "카메라 권한이 필요해요",
+    "message": "얼굴을 비춰 보려면 카메라를 허용해 주세요. 사진은 외부로 전송하지 않아요.",
+    "request": "권한 허용하기",
+    "openSettings": "설정 열기"
+  },
   "photos": {
     "close": "닫기",
     "back": "목록",

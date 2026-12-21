@@ -2,6 +2,21 @@
   "app": {
     "name": "Real Selfie"
   },
+  "camera": {
+    "real": "Real",
+    "mirror": "Mirror",
+    "toReal": "Show real",
+    "toMirror": "Show mirror",
+    "grid": "Grid",
+    "broken": "The camera isn't available",
+    "retry": "Reconnect"
+  },
+  "permission": {
+    "title": "Camera access needed",
+    "message": "Allow camera access to see yourself. Your photos are never sent anywhere.",
+    "request": "Allow camera",
+    "openSettings": "Open settings"
+  },
   "photos": {
     "close": "Close",
     "back": "Photos",

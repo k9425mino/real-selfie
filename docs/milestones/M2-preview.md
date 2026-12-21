@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | 대기 |
+| 상태 | 진행 중 |
 | PRD | F1, F3, §5, §6 (설정 유지·권한·성능) |
 | TECH_SPEC | §4.1, §4.2, §5, §8, §9 |
 | 선행 | M1 |
@@ -13,18 +13,18 @@
 
 ## 작업
 
-- [ ] 설정 저장소: `storage.ts`(`settings.v1`, 손상 JSON·누락 필드 폴백)와 `SettingsContext`, 단위 테스트 (§9, §11.1)
-- [ ] 카메라 권한 흐름: 요청, 거부 안내 화면, `Linking.openSettings()`, 설정 복귀 시 재확인 (§8)
-- [ ] `useCameraSetup`: 전면 카메라, 30fps 고정, `implementationMode="compatible"`, `isActive` (§5)
-- [ ] `MirrorContainer`와 실물/거울 토글, 모드 라벨 (§4.2)
-- [ ] 화면 레이아웃: 3:4 프리뷰, 어두운 테마 고정, safe area, 작은 화면·큰 글자에서 모든 버튼 표시, 하단 조작 영역 (PRD §5)
-- [ ] `GridOverlay`와 격자 토글 (F3)
-- [ ] 카메라 중단 시 자동 복구와 재시도 버튼, 화면 켜짐 유지 (§5)
-- [ ] 이 단계 버튼의 접근성 라벨
+- [x] 설정 저장소: `storage.ts`(`settings.v1`, 손상 JSON·누락 필드 폴백)와 `SettingsContext`, 단위 테스트 (§9, §11.1)
+- [x] 카메라 권한 흐름: 요청, 거부 안내 화면, `Linking.openSettings()`, 설정 복귀 시 재확인 (§8)
+- [x] `CameraPreview`: 전면 카메라, 30fps 고정, `implementationMode="compatible"`, `isActive` (§5)
+- [x] `scaleX` 컨테이너와 실물/거울 토글, 모드 라벨 (§4.2)
+- [x] 화면 레이아웃: 3:4 프리뷰, 어두운 테마 고정, safe area, 작은 화면·큰 글자에서 모든 버튼 표시, 하단 조작 영역 (PRD §5)
+- [x] `GridOverlay`와 격자 토글 (F3)
+- [x] 카메라 중단 시 자동 복구와 재시도 버튼, 화면 켜짐 유지 (§5)
+- [x] 이 단계 버튼의 접근성 라벨
 
 ## 완료 조건
 
-- [ ] CI: `storage.ts` 단위 테스트 통과
+- [x] CI: `storage.ts` 단위 테스트 통과
 - [ ] (실기기) 첫 실행은 실물 모드, 이후에는 마지막 모드로 시작한다
 - [ ] (실기기) 글자 표식으로 실물 화면이 비반전, 거울 화면이 반전임을 확인한다
 - [ ] (실기기) 격자 토글 상태가 재실행 후 유지된다
