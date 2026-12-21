@@ -1,5 +1,15 @@
 {
   "app": {
     "name": "Real Selfie"
+  },
+  "photos": {
+    "close": "Close",
+    "back": "Photos",
+    "open": "View photo",
+    "empty": "No photos yet",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete this photo?",
+    "deleteMessage": "Deleted photos can't be recovered."
   }
 }

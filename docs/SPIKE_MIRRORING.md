@@ -13,13 +13,8 @@
 
 - 카메라: 전면, `mirrorMode="off"`, 3:4 컨테이너, `resizeMode="cover"`
 - 사진 출력: `CommonResolutions.HIGHEST_4_3`, `resolutionBias`로 사진 해상도 우선
-- 버튼
-  - `실물/거울`: 컨테이너 `scaleX` 1 ↔ -1
-  - `얼굴: 원시/autoMode`: 원시는 플러그인 좌표를 프레임 크기 비율로만 배치(보정 없음). autoMode는 플러그인 변환 후 `convertCameraPointToViewPoint`로 배치
-  - `fps60 ON/OFF`: `{ fps: 60 }` 제약 추가 여부
-  - `사진: 최대/작게`, `얼굴 ON/OFF`: 60fps를 막는 원인 확인용. 작게는 1080x1440 목표
-  - `촬영` / `사진 보기`: 찍은 사진을 프리뷰와 같은 3:4 영역에 겹쳐 표시
-- 하단 정보: 뷰 크기, 선택된 FPS, 사진 출력 해상도, 사진 크기·`orientation`·`isMirrored`, 얼굴 원시 좌표
+- 버튼: `실물/거울`(컨테이너 `scaleX` 1 ↔ -1), `얼굴 ON/OFF`, `촬영`, `사진`(앱 안에 저장된 사진 목록)
+- 1~3차 검증에 쓴 `원시/autoMode`, `fps60`, 사진 크기, 전면 카메라 전환, `사진 보기` 버튼과 정보 표시는 검증 후 제거했다. 아래 결과의 버튼 이름은 제거 전 화면 기준이다
 
 ## 판별 방법
 
@@ -42,11 +37,26 @@
 | 3 | 얼굴 좌표계가 미러링 기준인가 | `원시`·`autoMode` 각각에서 얼굴을 좌우로 움직여 박스가 같은 방향으로 따라오는지, 축이 돌아가 있지 않은지 확인. `frame` 크기와 `raw` 값 기록 | 비반전 기준 (`autoMode` 끔) | `원시`(회전만 보정된 프레임 좌표를 비례 배치)에서 박스가 얼굴을 따라옴. `autoMode`(`convertCameraPointToViewPoint` 변환)에서는 좌우 반대로 움직임. 좌표 값은 기록하지 않음 | `autoMode: false`로 쓰고 `coords.ts`에서 x 반전 없이 크기만 맞춘다. 거울 모드 반전은 컨테이너가 처리 |
 | 4 | 4:3 프리뷰와 사진의 화각이 같은가 | 경계 테스트. 촬영 직후 `사진 보기`↔`프리뷰 보기`를 번갈아 눌러 포스트잇 위치가 같은지 비교 | 통과 | 가장자리에 물건을 두고 `사진 보기`↔`프리뷰 보기` 비교, 같은 위치에서 잘림 (개발자 확인) | S23에서는 추가 크롭 보정 불필요 |
 | 5 | Android 프리뷰에 컨테이너 transform이 적용되는가 | `거울`로 바꿨을 때 프리뷰가 즉시 뒤집히는가 | 통과 (`compatible`일 때만) | 기본 `implementationMode`(`performance`, SurfaceView)에서는 `거울`로 바꿔도 프리뷰가 뒤집히지 않음. `compatible`(TextureView)로 바꾼 뒤 즉시 뒤집힘 | `implementationMode="compatible"` 필수 |
-| 6 | 최대 사진 해상도와 60fps를 동시에 쓸 수 있는가 | `fps60 ON`에서 `selectedFPS`와 `photoRes`를 기록하고, `OFF`일 때와 비교 | 60fps 확인 중 | 기본 전면 카메라의 `supportedFPSRanges`: 10-10, 7-15, 15-15, 24-24, 7-30, 30-30, `selectedFPS=30`. 삼성 기본 카메라 앱은 전면 FHD 60fps 동영상을 지원하므로(개발자 확인) 하드웨어 한계는 아님. 다른 전면 카메라 id의 지원 범위 확인 필요 | — |
+| 6 | 최대 사진 해상도와 60fps를 동시에 쓸 수 있는가 | `fps60 ON`에서 `selectedFPS`와 `photoRes`를 기록하고, `OFF`일 때와 비교 | 30fps로 결정 | 기본 전면 카메라의 `supportedFPSRanges`: 10-10, 7-15, 15-15, 24-24, 7-30, 30-30, `selectedFPS=30`. 삼성 기본 카메라 앱은 전면 FHD 60fps 동영상을 지원하므로(개발자 확인) 하드웨어 한계는 아님. 다른 전면 카메라 id의 지원 범위는 확인하지 않음 | 개발자 결정(2026-12-21): 30fps로 고정하고 fps 설정을 두지 않는다. 최대 사진 해상도 유지 |
 
 ## 추가 발견: 촬영음
 
 `enableShutterSound: false`로도 S23에서 촬영음이 난다. VisionCamera 5.2.3의 `HybridPhotoOutput.kt`는 이 값과 관계없이 `CameraInfo.mustPlayShutterSound()`가 `true`이면 소리를 재생한다. 소리는 OS가 아니라 라이브러리가 재생한다.
+
+## 요구사항 변경 (2026-12-21 개발자 결정)
+
+M1 정리 PR에서 PRD·TECH_SPEC·마일스톤·ADR에 반영한다.
+
+- 프리뷰는 30fps 고정 (PRD §6의 60fps 기준 대체)
+- 사진은 앱 전용 폴더에만 저장하고 앱 안의 목록에서 본다. 휴대폰 갤러리에는 자동 저장하지 않는다 (PRD F5 대체). 앱을 삭제하면 사진도 지워진다
+- 사진 목록 기능: 크게 보기, 삭제, 갤러리로 내보내기
+- 카메라 화면은 촬영 후에도 항상 프리뷰를 보여준다
+
+남은 일:
+
+- 갤러리로 내보내기: `expo-media-library`가 필요해 새 빌드 때 추가
+- 공유(PRD F6) 유지 여부를 개발자에게 확인
+- Android 자동 백업에 앱 전용 폴더의 사진이 포함되지 않도록 설정 확인 (PRD §6 개인정보)
 
 ## 결론
 
