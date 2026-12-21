@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | 진행 중 |
+| 상태 | 완료 |
 | PRD | F7 (기반) |
 | TECH_SPEC | §1, §3, §10, §12, §13 |
 | 선행 | — |
@@ -28,8 +28,8 @@
 
 - [x] PR에서 CI `verify`가 통과한다
 - [x] branch protection에 CI 체크가 필수로 지정되었다 ([CONTRIBUTING §6](../CONTRIBUTING.md#6-github-저장소-설정))
-- [ ] (실기기) S23에 development build를 설치하고, i18n 키로 표시한 문구 한 줄이 기기 언어에 따라 한/영으로 보인다
-- [ ] (실기기) 코드 수정 시 핫 리로드가 동작한다
+- [x] (실기기) S23에 development build를 설치하고, i18n 키로 표시한 문구 한 줄이 한국어로 보인다 (영어 확인은 [M6](./M6-stabilization.md)로 옮김)
+- [x] (실기기) 코드 수정 시 핫 리로드가 동작한다
 
 ## 결정할 항목
 
