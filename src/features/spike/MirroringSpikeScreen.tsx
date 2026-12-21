@@ -9,6 +9,7 @@ import {
   Camera,
   CommonResolutions,
   useCameraDevice,
+  useCameraDevices,
   useCameraPermission,
   usePhotoOutput,
   type CameraRef,
@@ -48,7 +49,11 @@ export function MirroringSpikeScreen() {
 }
 
 function SpikeCamera() {
-  const device = useCameraDevice('front');
+  const devices = useCameraDevices();
+  const defaultFront = useCameraDevice('front');
+  const fronts = devices.filter((d) => d.position === 'front');
+  const [frontIndex, setFrontIndex] = useState<number>(); // 미선택이면 기본 전면 카메라
+  const device = frontIndex == null ? defaultFront : fronts[frontIndex];
   const camera = useRef<CameraRef>(null);
   const [viewSize, setViewSize] = useState({ width: 0, height: 0 });
 
@@ -203,6 +208,11 @@ function SpikeCamera() {
             label={maxPhoto ? '사진: 최대' : '사진: 작게'}
             onPress={() => setMaxPhoto((v) => !v)}
           />
+          <Button
+            label={`전면 id=${device.id} (총 ${fronts.length}개)`}
+            onPress={() => setFrontIndex((v) => ((v ?? -1) + 1) % fronts.length)}
+            disabled={fronts.length < 2}
+          />
           <Button label={faceOn ? '얼굴 ON' : '얼굴 OFF'} onPress={() => setFaceOn((v) => !v)} />
         </View>
         <View style={styles.row}>
@@ -224,6 +234,11 @@ function SpikeCamera() {
         <Text style={styles.mono}>
           fpsRanges={device.supportedFPSRanges.map((x) => `${x.min}-${x.max}`).join(' ')}
         </Text>
+        {devices.map((d) => (
+          <Text key={d.id} style={styles.mono}>
+            cam {d.id} {d.position} 최대 {Math.max(...d.supportedFPSRanges.map((x) => x.max))}fps
+          </Text>
+        ))}
         <Text style={styles.mono}>
           photo=
           {photo
