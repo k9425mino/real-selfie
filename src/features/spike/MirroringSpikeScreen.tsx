@@ -1,6 +1,6 @@
 // M1 반전 스파이크용 임시 화면. main에 머지하지 않고 검증 후 제거한다 (docs/milestones/M1-mirroring-spike.md).
 // 개발자 전용이라 문구를 i18n 키로 만들지 않는다.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -8,13 +8,23 @@ import {
   CommonResolutions,
   useCameraDevice,
   useCameraPermission,
-  usePhotoOutput,
+  type CameraRef,
   type Constraint,
 } from 'react-native-vision-camera';
 import { createFaceDetectorOutput, type Face } from 'react-native-vision-camera-face-detector';
 
 import { PhotoLibrary } from '@/features/photos/PhotoLibrary';
 import { listPhotos, savePhoto } from '@/features/photos/photoStore';
+
+import { useFrameCapture } from './useFrameCapture';
+
+// 소리 없이 찍는 방식 비교. 셋 다 사진 촬영 기능(ImageCapture)을 쓰지 않는다
+const METHODS = [
+  { label: '방식 1: 최대', size: CommonResolutions.HIGHEST_4_3 },
+  { label: '방식 2: 보통', size: CommonResolutions.FHD_4_3 },
+  { label: '방식 3: 화면', size: null }, // 프리뷰 화면 캡처
+];
+const FPS: Constraint[] = [{ fps: 30 }];
 
 type Box = { x: number; y: number; width: number; height: number };
 type FaceInfo = { bounds: Box; frameWidth: number; frameHeight: number };
@@ -39,6 +49,9 @@ export function MirroringSpikeScreen() {
 
 function SpikeCamera() {
   const device = useCameraDevice('front');
+  const camera = useRef<CameraRef>(null);
+  const [method, setMethod] = useState(0);
+  const [info, setInfo] = useState<string>();
   const [viewSize, setViewSize] = useState({ width: 0, height: 0 });
   const [mirrored, setMirrored] = useState(false); // 컨테이너 scaleX = -1
   const [faceOn, setFaceOn] = useState(true);
@@ -48,10 +61,8 @@ function SpikeCamera() {
   const [capturing, setCapturing] = useState(false);
   const [error, setError] = useState<string>();
 
-  const photoOutput = usePhotoOutput({
-    targetResolution: CommonResolutions.HIGHEST_4_3,
-    qualityPrioritization: 'quality',
-  });
+  const { size } = METHODS[method];
+  const frameCapture = useFrameCapture(size ?? CommonResolutions.HD_4_3);
 
   // 플러그인 훅은 렌더마다 출력을 새로 만들어 직접 memo한다.
   const faceOutput = useMemo(
@@ -75,22 +86,18 @@ function SpikeCamera() {
     [],
   );
 
-  const constraints = useMemo<Constraint[]>(
-    () => [{ resolutionBias: photoOutput }, { fps: 30 }],
-    [photoOutput],
-  );
-
   // mirrored는 버튼을 누른 순간의 값으로 고정된다
   const capture = async () => {
     setCapturing(true);
     setError(undefined);
     try {
-      const photo = await photoOutput.capturePhoto({ enableShutterSound: false }, {});
+      const image = size ? await frameCapture.capture() : await camera.current!.takeSnapshot();
       try {
-        await savePhoto(photo, mirrored);
+        await savePhoto(image, mirrored);
+        setInfo(`${image.width}x${image.height}`);
         setPhotoCount(listPhotos().length);
       } finally {
-        photo.dispose();
+        image.dispose();
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -113,6 +120,7 @@ function SpikeCamera() {
         onLayout={(e) => setViewSize(e.nativeEvent.layout)}
       >
         <Camera
+          ref={camera}
           style={StyleSheet.absoluteFill}
           device={device}
           isActive={!libraryOpen}
@@ -120,8 +128,8 @@ function SpikeCamera() {
           // 기본값(SurfaceView)은 컨테이너 scaleX가 적용되지 않는다
           implementationMode="compatible"
           resizeMode="cover"
-          outputs={faceOn ? [photoOutput, faceOutput] : [photoOutput]}
-          constraints={constraints}
+          outputs={[...(size ? [frameCapture.output] : []), ...(faceOn ? [faceOutput] : [])]}
+          constraints={FPS}
           onError={(e) => setError(`camera: ${e.message}`)}
         />
         {(faceOn ? faces : []).map((f, i) => (
@@ -150,11 +158,17 @@ function SpikeCamera() {
           disabled={capturing}
         />
         <Button
+          label={METHODS[method].label}
+          onPress={() => setMethod((v) => (v + 1) % METHODS.length)}
+          disabled={capturing}
+        />
+        <Button
           label={`사진 (${photoCount})`}
           onPress={() => setLibraryOpen(true)}
           disabled={capturing}
         />
       </View>
+      {info ? <Text style={styles.text}>마지막 사진 크기: {info}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       {libraryOpen ? (
