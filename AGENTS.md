@@ -4,6 +4,7 @@
 
 - 제품 요구사항: [docs/PRD.md](./docs/PRD.md) — 동작·수치 기준의 단일 출처
 - 기술 설계: [docs/TECH_SPEC.md](./docs/TECH_SPEC.md) — 구현 방식, PRD 기능 매핑, 미결정 항목(§15)
+- 결정 기록: [docs/adr/](./docs/adr/README.md) — 중요한 기술 결정의 이유와 대안, 작성 기준
 - 구현 순서: [docs/milestones/](./docs/milestones/README.md) — 단계별 작업·완료 조건·진행 상태
 - Git · GitHub 규칙: [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md)
 
@@ -12,6 +13,7 @@
 1. [milestones/README.md](./docs/milestones/README.md)에서 현재 단계를 확인하고 해당 단계 문서를 읽는다.
 2. 작업과 관련된 PRD 기능(F1~F7)과 TECH_SPEC 섹션을 [PRD 기능 매핑](./docs/TECH_SPEC.md#prd-기능-매핑)으로 찾아 읽는다.
 3. 미확정 값이 필요하면 [TECH_SPEC §15](./docs/TECH_SPEC.md#15-미결정-항목)를 확인한다. 미정인 값을 임의로 정하지 않고 개발자에게 묻는다.
+4. 기존 설계를 바꾸려면 관련 [ADR](./docs/adr/README.md)을 먼저 읽는다.
 
 ## 명령
 
@@ -39,6 +41,7 @@ Expo는 SDK마다 API가 바뀐다. Expo·EAS·React Native API를 쓰기 전에
 - 구현 방식이 TECH_SPEC과 달라지면 같은 PR에서 TECH_SPEC을 갱신한다.
 - 요구사항(PRD) 변경은 개발자 확인을 받은 뒤에만 반영한다.
 - §15 항목을 확정하면 상태·결과·기록 위치를 갱신한다.
+- [ADR 작성 기준](./docs/adr/README.md#언제-쓰는가)에 해당하는 결정을 하면 같은 PR에 ADR을 추가한다. 승인된 결정이 바뀌면 기존 ADR을 고치지 않고 새 ADR로 대체한다.
 - 마일스톤 작업 체크박스는 구현 PR에서 함께 체크한다. `(실기기)` 항목은 개발자가 확인했다고 알려준 뒤에만 체크한다.
 
 ## Git 규칙 (요약)
