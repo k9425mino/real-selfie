@@ -1,5 +1,15 @@
 {
   "app": {
     "name": "리얼셀피"
+  },
+  "photos": {
+    "close": "닫기",
+    "back": "목록",
+    "open": "사진 크게 보기",
+    "empty": "아직 찍은 사진이 없어요",
+    "delete": "삭제",
+    "cancel": "취소",
+    "deleteTitle": "사진을 삭제할까요?",
+    "deleteMessage": "삭제한 사진은 되돌릴 수 없어요."
   }
 }
