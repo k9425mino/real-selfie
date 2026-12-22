@@ -1,5 +1,32 @@
 {
   "app": {
     "name": "리얼셀피"
+  },
+  "camera": {
+    "real": "실물",
+    "mirror": "거울",
+    "toReal": "실물로 보기",
+    "toMirror": "거울로 보기",
+    "broken": "카메라를 사용할 수 없어요",
+    "retry": "다시 연결",
+    "shutter": "촬영",
+    "openPhotos": "사진 목록 열기",
+    "saveFailed": "사진을 저장하지 못했어요"
+  },
+  "permission": {
+    "title": "카메라 권한이 필요해요",
+    "message": "얼굴을 비춰 보려면 카메라를 허용해 주세요. 사진은 외부로 전송하지 않아요.",
+    "request": "권한 허용하기",
+    "openSettings": "설정 열기"
+  },
+  "photos": {
+    "close": "닫기",
+    "back": "목록",
+    "open": "사진 크게 보기",
+    "empty": "아직 찍은 사진이 없어요",
+    "delete": "삭제",
+    "cancel": "취소",
+    "deleteTitle": "사진을 삭제할까요?",
+    "deleteMessage": "삭제한 사진은 되돌릴 수 없어요."
   }
 }

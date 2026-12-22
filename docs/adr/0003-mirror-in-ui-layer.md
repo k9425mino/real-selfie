@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | 승인 (M1 검증 전) |
+| 상태 | 승인 (Android 검증 완료, iOS는 M9) |
 | 결정일 | 2026-09-23 (2026-12-21 소급 기록) |
 | 관련 | PRD [F1](../PRD.md), F2, F4, F5 · [TECH_SPEC §4](../TECH_SPEC.md#4-핵심-설계-반전-처리) · [M1](../milestones/M1-mirroring-spike.md) |
 
@@ -23,4 +23,8 @@
 - 모드 전환에 카메라 세션 재구성이 필요 없다.
 - 얼굴 박스가 같은 컨테이너 안에서 함께 반전되어, 모드에 따른 좌표 반전 로직이 필요 없다.
 - 거울 모드 사진은 저장 전에 좌우 반전 처리가 추가된다.
-- 이 설계는 [TECH_SPEC §4.4](../TECH_SPEC.md#44-검증이-필요한-가정)의 가정에 의존한다. Android는 M1, iOS는 M9에서 실기기로 검증한다. 가정이 틀려 설계를 바꾸면 새 ADR로 대체한다.
+- 이 설계는 [TECH_SPEC §4.4](../TECH_SPEC.md#44-반전-가정과-검증-결과)의 가정에 의존한다. Android는 M1, iOS는 M9에서 실기기로 검증한다. 가정이 틀려 설계를 바꾸면 새 ADR로 대체한다.
+
+## 검증 결과
+
+- **Android (S23, M1)**: 설계를 그대로 쓸 수 있다. 단, 컨테이너 변환이 적용되려면 `implementationMode="compatible"`이 필요하고, 얼굴 인식은 `autoMode`를 꺼야 한다. 근거는 [SPIKE_MIRRORING](../SPIKE_MIRRORING.md).

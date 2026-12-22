@@ -1,5 +1,32 @@
 {
   "app": {
     "name": "Real Selfie"
+  },
+  "camera": {
+    "real": "Real",
+    "mirror": "Mirror",
+    "toReal": "Show real",
+    "toMirror": "Show mirror",
+    "broken": "The camera isn't available",
+    "retry": "Reconnect",
+    "shutter": "Take photo",
+    "openPhotos": "Open photos",
+    "saveFailed": "Couldn't save the photo"
+  },
+  "permission": {
+    "title": "Camera access needed",
+    "message": "Allow camera access to see yourself. Your photos are never sent anywhere.",
+    "request": "Allow camera",
+    "openSettings": "Open settings"
+  },
+  "photos": {
+    "close": "Close",
+    "back": "Photos",
+    "open": "View photo",
+    "empty": "No photos yet",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete this photo?",
+    "deleteMessage": "Deleted photos can't be recovered."
   }
 }
