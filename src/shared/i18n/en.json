@@ -7,9 +7,11 @@
     "mirror": "Mirror",
     "toReal": "Show real",
     "toMirror": "Show mirror",
-    "grid": "Grid",
     "broken": "The camera isn't available",
-    "retry": "Reconnect"
+    "retry": "Reconnect",
+    "shutter": "Take photo",
+    "openPhotos": "Open photos",
+    "saveFailed": "Couldn't save the photo"
   },
   "permission": {
     "title": "Camera access needed",

@@ -41,7 +41,7 @@
 | 상태 관리 | React 내장 (`useState` + Context) |
 | 영구 저장소 | `react-native-mmkv` |
 | 다국어 | `i18next` + `react-i18next` + `expo-localization` |
-| 스타일링 | `StyleSheet` |
+| 스타일링 | `StyleSheet`. 아이콘은 `@expo/vector-icons` |
 | 화면 테마 | 앱의 카메라 주변 UI는 어두운 테마로 고정. 시스템 테마에 따른 전환 없음 |
 | 화면 방향 | 세로 고정 |
 | 테스트 | Jest (순수 로직 단위 테스트) + 실기기 수동 체크리스트 |
@@ -64,7 +64,7 @@ M0에서 EAS Android development 빌드 성공으로 확인한 조합이다. 정
 | `react-native-vision-camera-face-detector` | 2.1.0 | `useFaceDetectorOutput` 제공 |
 | `react-native-nitro-modules` / `react-native-nitro-image` | 0.37.1 / 0.15.2 | VisionCamera 필수 의존성 |
 | `react-native-mmkv` | 4.3.2 | |
-| `expo-file-system` / `expo-keep-awake` | ~57.0.7 / ~57.0.2 | `expo`에 이미 포함된 버전을 직접 의존성으로 선언 |
+| `expo-file-system` / `expo-keep-awake` / `expo-font` | ~57.0.7 / ~57.0.2 / ~57.0.4 | `expo`에 이미 포함된 버전을 직접 의존성으로 선언 |
 
 - 최소 OS: Android minSdk 24, target/compile SDK 36 (Expo 기본값). iOS 최소 버전은 M9에서 확정한다.
 - 카메라·얼굴 인식의 런타임 동작은 M1에서 S23으로 확인했다 ([SPIKE_MIRRORING](./SPIKE_MIRRORING.md)).
@@ -88,7 +88,7 @@ src/
     index.tsx              # 카메라 화면 (유일한 라우트)
   features/
     camera/
-      CameraScreen.tsx     # 화면 조립, 3:4 프리뷰 크기 계산
+      CameraScreen.tsx     # 화면 조립, 3:4 프리뷰 크기 계산, 셔터·최근 사진·전환 버튼
       CameraPreview.tsx    # 비반전 카메라, scaleX 컨테이너, 재연결, 화면 켜짐 유지
       PermissionScreen.tsx # 카메라 권한 요청·안내
       useFrameCapture.ts   # 최대 해상도 프레임 한 장을 소리 없이 가져오기
@@ -281,7 +281,6 @@ type MirrorMode = 'real' | 'mirror';
 type Settings = {
   mode: MirrorMode;                // 영구 저장, 최초값 'real'
   challengeIntervalMs: number;     // 영구 저장, 범위·기본값은 PRD F2
-  showGrid: boolean;               // 영구 저장, 기본 true
   showFaceBoxes: boolean;          // 영구 저장, 기본 true
   photosensitivityAck: boolean;    // 영구 저장, 기본 false
 };
@@ -299,7 +298,7 @@ type SessionState = {
 
 ### 9.2 저장 방식
 
-- `SettingsContext`가 `useState`로 들고, 변경 시 MMKV에 즉시 기록. 필드는 기능을 구현하는 단계에서 추가한다 (M2: `mode`, `showGrid`). 없는 필드는 기본값으로 읽는다.
+- `SettingsContext`가 `useState`로 들고, 변경 시 MMKV에 즉시 기록. 필드는 기능을 구현하는 단계에서 추가한다 (M2: `mode`). 없는 필드는 기본값으로 읽는다.
 - MMKV는 **동기 읽기**이므로 초기 렌더 전에 설정을 로드 → 모드가 잘못 보였다가 바뀌는 깜빡임 없음.
 - 키: `settings.v1` 하나에 JSON으로 저장 (스키마 변경 시 버전 키로 마이그레이션).
 - 챌린지 모드 on/off 상태 자체는 저장하지 않음 (재실행 시 항상 off).
@@ -328,7 +327,7 @@ type SessionState = {
 
 | 항목 | 확인할 결과 |
 |---|---|
-| 기본값·설정 | 첫 실행 실물, 격자·박스 ON, 간격 250ms. 재시작 시 마지막 설정 복원, 챌린지 OFF |
+| 기본값·설정 | 첫 실행 실물, 격자 항상 표시, 박스 ON, 간격 250ms. 재시작 시 마지막 설정 복원, 챌린지 OFF |
 | WYSIWYG | 글자·가장자리 표식으로 양 모드의 좌우·세로 방향·프레임 경계 확인. 3:4 저장 및 오버레이 제외 |
 | 촬영 중 조작 | 실물→촬영→거울 전환 또는 챌린지 시작에도 결과는 실물. 반대 방향도 확인. 연타 시 중복 촬영 없음 |
 | 챌린지 | 양 모드에서 첫 간격 후 반전, 종료 시 원래 모드, 고정 라벨, 토글 허용, 수동 모드 전환 차단 |

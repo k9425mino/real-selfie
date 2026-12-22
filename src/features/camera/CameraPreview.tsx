@@ -2,17 +2,24 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet, Text, View } from 'react-native';
-import { Camera, type Constraint } from 'react-native-vision-camera';
+import { Camera, type CameraOutput, type Constraint } from 'react-native-vision-camera';
 
 import { TextButton } from '@/shared/ui/TextButton';
 
 const FPS: Constraint[] = [{ fps: 30 }];
 const KEEP_AWAKE_TAG = 'camera-preview';
 
+type Props = {
+  mirrored: boolean;
+  /** 사진 목록을 보는 동안처럼 카메라를 잠시 멈출 때 true */
+  paused: boolean;
+  outputs: CameraOutput[];
+};
+
 /** 부모 크기를 채우는 전면 카메라 프리뷰. 카메라는 항상 비반전이고 거울은 화면에서만 뒤집는다. */
-export function CameraPreview({ mirrored }: { mirrored: boolean }) {
+export function CameraPreview({ mirrored, paused, outputs }: Props) {
   const { t } = useTranslation();
-  const isActive = useIsAppActive();
+  const isActive = useIsAppActive() && !paused;
   const [isBroken, setIsBroken] = useState(false);
   const [attempt, setAttempt] = useState(0); // 바뀌면 카메라를 처음부터 다시 연결한다
 
@@ -47,6 +54,7 @@ export function CameraPreview({ mirrored }: { mirrored: boolean }) {
           // 기본값(SurfaceView)은 컨테이너 scaleX가 적용되지 않는다
           implementationMode="compatible"
           resizeMode="cover"
+          outputs={outputs}
           constraints={FPS}
           onStarted={() => setIsBroken(false)}
           onInterruptionStarted={() => setIsBroken(true)}

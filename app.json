@@ -40,7 +40,8 @@
         {
           "supportedLocales": ["ko", "en"]
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,

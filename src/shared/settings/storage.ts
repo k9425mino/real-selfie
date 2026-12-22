@@ -4,10 +4,9 @@ export type MirrorMode = 'real' | 'mirror';
 
 export type Settings = {
   mode: MirrorMode;
-  showGrid: boolean;
 };
 
-export const DEFAULT_SETTINGS: Settings = { mode: 'real', showGrid: true };
+export const DEFAULT_SETTINGS: Settings = { mode: 'real' };
 
 export const SETTINGS_KEY = 'settings.v1';
 
@@ -18,7 +17,6 @@ export function loadSettings(): Settings {
   const saved = parseObject(storage.getString(SETTINGS_KEY));
   return {
     mode: saved.mode === 'real' || saved.mode === 'mirror' ? saved.mode : DEFAULT_SETTINGS.mode,
-    showGrid: typeof saved.showGrid === 'boolean' ? saved.showGrid : DEFAULT_SETTINGS.showGrid,
   };
 }
 
