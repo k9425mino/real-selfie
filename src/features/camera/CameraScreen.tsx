@@ -16,6 +16,7 @@ import { useFrameCapture } from './useFrameCapture';
 
 const TOP_GAP = 56; // 프리뷰 위 여백. 모드 표시가 이 가운데에 온다
 const MIN_CONTROLS_HEIGHT = 120; // 프리뷰 아래 버튼 영역의 최소 높이
+const SIDE_SHIFT = 16; // 양옆 버튼을 바깥쪽으로 옮기는 거리
 
 export function CameraScreen() {
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
@@ -75,7 +76,7 @@ function Camera() {
         </View>
 
         <View style={styles.controls}>
-          <View style={styles.side}>
+          <View style={[styles.side, styles.left]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('camera.openPhotos')}
@@ -106,7 +107,7 @@ function Camera() {
             <View style={styles.shutterInner} />
           </Pressable>
 
-          <View style={styles.side}>
+          <View style={[styles.side, styles.right]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t(mirrored ? 'camera.toReal' : 'camera.toMirror')}
@@ -145,6 +146,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   side: { flex: 1, alignItems: 'center' },
+  // 양옆 버튼을 셔터에서 조금 더 떨어뜨린다
+  left: { paddingRight: SIDE_SHIFT * 2 },
+  right: { paddingLeft: SIDE_SHIFT * 2 },
   thumbnail: {
     width: 56,
     height: 56,
